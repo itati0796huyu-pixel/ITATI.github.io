@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>キャラクター作成ツール｜ステータス合計70</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --panel: #ffffff;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --line: #d1d5db;
+      --main: #26364f;
+      --main-2: #324966;
+      --accent: #e8f1ff;
+      --warn: #fff5e6;
+      --ok: #edf9ef;
+      --bad: #fff0f0;
+      --shadow: 0 10px 28px rgba(31, 41, 55, 0.08);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+
+    .wrap {
+      width: min(1120px, calc(100% - 28px));
+      margin: 28px auto 48px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--main), var(--main-2));
+      color: #fff;
+      padding: 28px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.55rem, 3vw, 2.25rem);
+      letter-spacing: 0.04em;
+    }
+
+    header p { margin: 0; opacity: 0.9; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.18rem;
+      border-left: 7px solid var(--main);
+      padding-left: 10px;
+    }
+
+    .note {
+      background: var(--accent);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: #26364f;
+      margin-bottom: 14px;
+      font-size: 0.95rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 10px 12px;
+      align-items: center;
+    }
+
+    label { font-weight: 700; }
+
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font: inherit;
+      color: var(--ink);
+      background: #fff;
+    }
+
+    textarea {
+      min-height: 150px;
+      resize: vertical;
+    }
+
+    .stats-table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 12px;
+      margin-top: 10px;
+    }
+
+    .stats-table th,
+    .stats-table td {
+      border: 1px solid var(--line);
+      padding: 9px;
+      text-align: left;
+    }
+
+    .stats-table th {
+      background: var(--main);
+      color: #fff;
+    }
+
+    .stats-table td:first-child {
+      width: 32%;
+      background: #f7f8fb;
+      font-weight: 700;
+    }
+
+    .stat-input {
+      text-align: center;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .meter {
+      height: 10px;
+      border-radius: 999px;
+      background: #edf0f4;
+      overflow: hidden;
+    }
+
+    .bar {
+      height: 100%;
+      width: 0%;
+      background: var(--main-2);
+      transition: width 0.2s ease;
+    }
+
+    .status-line {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin: 12px 0 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      border: 1px solid var(--line);
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .badge.ok { background: var(--ok); }
+    .badge.bad { background: var(--bad); }
+    .badge.warn { background: var(--warn); }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button {
+      appearance: none;
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 15px;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      background: var(--main);
+      color: #fff;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    button:hover { opacity: 0.9; }
+    button:active { transform: translateY(1px); }
+
+    button.secondary {
+      background: #eef2f7;
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+
+    .sheet-preview {
+      white-space: pre-wrap;
+      background: #111827;
+      color: #f9fafb;
+      border-radius: 12px;
+      padding: 16px;
+      min-height: 360px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.92rem;
+      overflow: auto;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 8px;
+    }
+
+    .copy-result {
+      min-height: 1.4em;
+      color: #166534;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+
+    details {
+      margin-top: 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: #fbfcff;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .help-list {
+      margin: 10px 0 0;
+      padding-left: 1.2em;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <h1>キャラクター作成ツール</h1>
+      <p>7つのステータスを、各5〜15・合計70になるようにランダム分配します。作成後はキャラクターシートをテキストでコピーできます。</p>
+    </header>
+
+    <div class="grid">
+      <section>
+        <h2>基本情報</h2>
+        <div class="form-grid">
+          <label for="name">名前</label>
+          <input id="name" type="text" placeholder="例：灰原 ルイ" />
+
+          <label for="gender">性別</label>
+          <input id="gender" type="text" placeholder="自由に記入" />
+
+          <label for="age">年齢</label>
+          <input id="age" type="text" placeholder="例：24歳／不明／外見年齢など" />
+
+          <label for="reality">現実度</label>
+          <select id="reality"></select>
+
+          <label for="fiction">非現実度</label>
+          <input id="fiction" type="number" min="1" max="9" value="5" readonly />
+        </div>
+
+        <div class="buttons">
+          <button id="randomAllBtn">ステータスをランダム作成</button>
+          <button id="randomRealityBtn" class="secondary">現実度もランダム</button>
+          <button id="resetBtn" class="secondary">入力をリセット</button>
+        </div>
+
+        <details>
+          <summary>数値の目安</summary>
+          <ul class="help-list">
+            <li>5：かなり苦手。明確な弱点。</li>
+            <li>6〜7：苦手。失敗しやすい。</li>
+            <li>8〜9：やや低い。不得意寄り。</li>
+            <li>10：平均的。</li>
+            <li>11〜12：得意。人より優れている。</li>
+            <li>13〜14：かなり得意。専門家・才能あり。</li>
+            <li>15：卓越。キャラの大きな武器。</li>
+          </ul>
+        </details>
+      </section>
+
+      <section>
+        <h2>ステータス</h2>
+        <div class="note">各ステータスは最低5、最高15。合計は必ず70になります。手入力で調整した場合も、下の判定で確認できます。</div>
+        <table class="stats-table">
+          <thead>
+            <tr><th>ステータス</th><th>数値</th><th>強さ目安</th></tr>
+          </thead>
+          <tbody id="statsBody"></tbody>
+        </table>
+        <div class="status-line">
+          <span id="totalBadge" class="badge">合計：70</span>
+          <span id="rangeBadge" class="badge">範囲：OK</span>
+        </div>
+      </section>
+
+      <section>
+        <h2>自由記述</h2>
+        <textarea id="freeText" placeholder="性格、口調、職業、得意なこと／苦手なこと、過去、目的、人間関係、秘密など"></textarea>
+        <p class="small">空欄のままでもコピーできます。</p>
+      </section>
+
+      <section>
+        <h2>キャラクターシート</h2>
+        <div id="sheetPreview" class="sheet-preview"></div>
+        <div class="buttons">
+          <button id="copyBtn">キャラクターシートをコピー</button>
+          <button id="downloadBtn" class="secondary">テキストファイル保存</button>
+        </div>
+        <div id="copyResult" class="copy-result"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const statNames = ["筋力", "体力", "器用", "敏捷", "知力", "精神", "魅力"];
+    const stats = Object.fromEntries(statNames.map(name => [name, 10]));
+
+    const statsBody = document.getElementById("statsBody");
+    const sheetPreview = document.getElementById("sheetPreview");
+    const totalBadge = document.getElementById("totalBadge");
+    const rangeBadge = document.getElementById("rangeBadge");
+    const realitySelect = document.getElementById("reality");
+    const fictionInput = document.getElementById("fiction");
+    const copyResult = document.getElementById("copyResult");
+
+    function setupRealityOptions() {
+      for (let i = 1; i <= 9; i++) {
+        const option = document.createElement("option");
+        option.value = i;
+        option.textContent = `現実 ${i}`;
+        if (i === 5) option.selected = true;
+        realitySelect.appendChild(option);
+      }
+      updateFiction();
+    }
+
+    function updateFiction() {
+      const reality = Number(realitySelect.value);
+      fictionInput.value = 10 - reality;
+      updateSheet();
+    }
+
+    function describeStat(value) {
+      if (value <= 5) return "かなり苦手";
+      if (value <= 7) return "苦手";
+      if (value <= 9) return "やや低い";
+      if (value === 10) return "平均";
+      if (value <= 12) return "得意";
+      if (value <= 14) return "かなり得意";
+      return "卓越";
+    }
+
+    function renderStatsTable() {
+      statsBody.innerHTML = "";
+      statNames.forEach(name => {
+        const tr = document.createElement("tr");
+
+        const nameTd = document.createElement("td");
+        nameTd.textContent = name;
+
+        const inputTd = document.createElement("td");
+        const input = document.createElement("input");
+        input.className = "stat-input";
+        input.type = "number";
+        input.min = "5";
+        input.max = "15";
+        input.value = stats[name];
+        input.dataset.stat = name;
+        input.addEventListener("input", () => {
+          stats[name] = Number(input.value || 0);
+          updateValidation();
+          updateSheet();
+          renderStatDescriptionsOnly();
+        });
+        inputTd.appendChild(input);
+
+        const descTd = document.createElement("td");
+        descTd.innerHTML = `<div>${describeStat(stats[name])}</div><div class="meter"><div class="bar" style="width:${(stats[name] / 15) * 100}%"></div></div>`;
+        descTd.dataset.desc = name;
+
+        tr.append(nameTd, inputTd, descTd);
+        statsBody.appendChild(tr);
+      });
+    }
+
+    function renderStatDescriptionsOnly() {
+      statNames.forEach(name => {
+        const descTd = document.querySelector(`[data-desc="${name}"]`);
+        if (!descTd) return;
+        const safeValue = Math.max(0, Math.min(15, Number(stats[name] || 0)));
+        descTd.innerHTML = `<div>${describeStat(Number(stats[name] || 0))}</div><div class="meter"><div class="bar" style="width:${(safeValue / 15) * 100}%"></div></div>`;
+      });
+    }
+
+    function randomStats() {
+      const result = Object.fromEntries(statNames.map(name => [name, 5]));
+      let remaining = 70 - 5 * statNames.length;
+
+      while (remaining > 0) {
+        const candidates = statNames.filter(name => result[name] < 15);
+        const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+        result[chosen]++;
+        remaining--;
+      }
+
+      statNames.forEach(name => stats[name] = result[name]);
+      renderStatsTable();
+      updateValidation();
+      updateSheet();
+      copyResult.textContent = "";
+    }
+
+    function randomReality() {
+      realitySelect.value = String(Math.floor(Math.random() * 9) + 1);
+      updateFiction();
+      copyResult.textContent = "";
+    }
+
+    function getTotal() {
+      return statNames.reduce((sum, name) => sum + Number(stats[name] || 0), 0);
+    }
+
+    function isRangeOk() {
+      return statNames.every(name => Number(stats[name]) >= 5 && Number(stats[name]) <= 15);
+    }
+
+    function updateValidation() {
+      const total = getTotal();
+      totalBadge.textContent = `合計：${total}`;
+      totalBadge.className = `badge ${total === 70 ? "ok" : "bad"}`;
+
+      const rangeOk = isRangeOk();
+      rangeBadge.textContent = `範囲：${rangeOk ? "OK" : "5〜15外あり"}`;
+      rangeBadge.className = `badge ${rangeOk ? "ok" : "bad"}`;
+    }
+
+    function getValue(id) {
+      return document.getElementById(id).value.trim();
+    }
+
+    function buildSheetText() {
+      const reality = Number(realitySelect.value);
+      const fiction = 10 - reality;
+      return `\`\`\`
+【キャラクターシート】
+
+名前：${getValue("name")}
+性別：${getValue("gender")}
+年齢：${getValue("age")}
+
+【ステータス】
+筋力：${stats["筋力"]}
+体力：${stats["体力"]}
+器用：${stats["器用"]}
+敏捷：${stats["敏捷"]}
+知力：${stats["知力"]}
+精神：${stats["精神"]}
+魅力：${stats["魅力"]}
+合計：${getTotal()}
+
+【現実度／非現実度】
+現実 ${reality}／非現実 ${fiction}
+
+【自由記述】
+${getValue("freeText")}
+\`\`\``;
+    }
+
+    function updateSheet() {
+      sheetPreview.textContent = buildSheetText();
+    }
+
+    async function copySheet() {
+      const text = buildSheetText();
+      try {
+        await navigator.clipboard.writeText(text);
+        copyResult.textContent = "コピーしました。";
+      } catch (error) {
+        copyResult.textContent = "自動コピーに失敗しました。プレビュー欄を選択して手動コピーしてください。";
+      }
+    }
+
+    function downloadText() {
+      const blob = new Blob([buildSheetText()], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const characterName = getValue("name") || "character_sheet";
+      a.href = url;
+      a.download = `${characterName}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetAll() {
+      ["name", "gender", "age", "freeText"].forEach(id => document.getElementById(id).value = "");
+      statNames.forEach(name => stats[name] = 10);
+      realitySelect.value = "5";
+      updateFiction();
+      renderStatsTable();
+      updateValidation();
+      updateSheet();
+      copyResult.textContent = "";
+    }
+
+    document.getElementById("randomAllBtn").addEventListener("click", randomStats);
+    document.getElementById("randomRealityBtn").addEventListener("click", randomReality);
+    document.getElementById("resetBtn").addEventListener("click", resetAll);
+    document.getElementById("copyBtn").addEventListener("click", copySheet);
+    document.getElementById("downloadBtn").addEventListener("click", downloadText);
+    realitySelect.addEventListener("change", updateFiction);
+    ["name", "gender", "age", "freeText"].forEach(id => {
+      document.getElementById(id).addEventListener("input", () => {
+        updateSheet();
+        copyResult.textContent = "";
+      });
+    });
+
+    setupRealityOptions();
+    renderStatsTable();
+    updateValidation();
+    updateSheet();
+  </script>
+</body>
+</html>
